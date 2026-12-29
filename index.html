@@ -1804,6 +1804,22 @@
     .folha-puxador{ display:none; }
     .side .rodape-lateral .avatar-usuario{ cursor:pointer; }
   }
+
+  /* ---------- Papeis e acessos ---------- */
+  body.papel-lider .somente-adm, body.papel-membro .somente-adm{ display:none !important; }
+  #telaTrocaSenha{ z-index:400; }
+  #folhaAcesso{ z-index:260; }
+  .pill-acesso{ display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:#EFE6CF; color:#8A5A0B; font-family:'Inter',sans-serif; font-size:10px; font-weight:700; letter-spacing:.3px; vertical-align:middle; }
+  .folha-caixa label{ display:block; margin:12px 0 6px; }
+  .folha-caixa select, #folhaAcesso input{ width:100%; box-sizing:border-box; font-size:16px; background:#fff; border:1.5px solid #D6CCB6; border-radius:var(--r-field); padding:12px 14px; min-height:46px; color:var(--ink); }
+  .ac-ajuda{ margin:6px 0 4px; font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
+  .ac-btn{ width:100%; margin-top:10px; min-height:46px; border-radius:14px; border:1.5px solid #D6CCB6; background:#fff; color:var(--navy); font-family:'Inter',sans-serif; font-weight:600; font-size:14.5px; cursor:pointer; }
+  .ac-btn.perigo{ color:#9B2C2C; border-color:#E4C3C3; }
+  .ac-senha{ margin-top:14px; padding:14px; border-radius:16px; background:var(--navy); color:#fff; }
+  .ac-senha small{ color:var(--gold-2); font-size:11.5px; }
+  .ac-senha-linha{ display:flex; align-items:center; gap:10px; margin-top:6px; }
+  .ac-senha-linha b{ flex:1; font-size:22px; letter-spacing:1.5px; font-family:ui-monospace,Menlo,Consolas,monospace; word-break:break-all; user-select:all; }
+  .ac-copiar{ border:none; border-radius:12px; padding:10px 14px; background:var(--grad-gold); color:#2A1700; font-weight:700; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -1826,6 +1842,57 @@
       <div id="loginErro" class="login-erro"></div>
       <button class="btn-ouro" id="btnEntrar">Entrar</button>
       <div class="login-rodape">Eis que tudo se fez novo, 2027</div>
+    </div>
+  </div>
+</div>
+
+<div id="folhaAcesso" class="folha-conta" aria-hidden="true">
+  <div class="folha-fundo" data-fechar-acesso></div>
+  <div class="folha-caixa" role="dialog" aria-label="Acesso ao app">
+    <div class="folha-puxador"></div>
+    <div class="conta-topo" style="border-bottom:none;padding-bottom:4px;">
+      <div class="conta-quem"><small>Acesso ao app</small><b id="acNome">Membro</b></div>
+    </div>
+    <div id="acNovo">
+      <p class="ac-ajuda">Esta pessoa ainda não tem login. Crie o acesso e envie o e-mail e a senha provisória para ela. No primeiro acesso, ela escolhe a própria senha.</p>
+      <label for="acEmail">E-mail do login</label>
+      <input type="text" id="acEmail" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="acPapelNovo">Papel</label>
+      <select id="acPapelNovo"><option value="membro">Membro (visualiza e avisa ausência)</option><option value="lider">Líder (monta escalas e cadastros)</option></select>
+      <button type="button" class="btn-ouro conta-salvar" id="btnCriarAcesso" style="margin-top:14px;">Criar acesso</button>
+    </div>
+    <div id="acExiste" style="display:none;">
+      <p class="ac-ajuda">Login: <b id="acEmailAtual"></b></p>
+      <p class="ac-ajuda" id="acAviso"></p>
+      <div id="acAcoesAtual">
+        <label for="acPapelAtual">Papel</label>
+        <select id="acPapelAtual"><option value="membro">Membro</option><option value="lider">Líder</option></select>
+        <button type="button" class="ac-btn" id="btnSalvarPapelAcesso">Salvar papel</button>
+        <button type="button" class="ac-btn" id="btnRedefinirSenha">Redefinir senha</button>
+        <button type="button" class="ac-btn perigo" id="btnRemoverAcesso">Remover acesso</button>
+      </div>
+    </div>
+    <div id="acSenhaBox" class="ac-senha" style="display:none;">
+      <small>Senha provisória (aparece só agora)</small>
+      <div class="ac-senha-linha"><b id="acSenhaValor"></b><button type="button" class="ac-copiar" id="btnCopiarSenha">Copiar</button></div>
+    </div>
+    <div class="conta-msg" id="acMsg"></div>
+    <button type="button" class="ac-btn" data-fechar-acesso>Fechar</button>
+  </div>
+</div>
+
+<div id="telaTrocaSenha" class="tela-novidades">
+  <img class="pomba" data-pomba alt="">
+  <div class="tela-int">
+    <img class="tela-logo" data-logo alt="IEAB Ribeirão Preto">
+    <div class="login-card">
+      <h2>Crie sua senha</h2>
+      <p>Este é o seu primeiro acesso. Escolha uma senha só sua para continuar.</p>
+      <div class="field"><label for="tsNova">Nova senha</label><input type="password" id="tsNova" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+      <div class="field"><label for="tsConf">Repita a senha</label><input type="password" id="tsConf" placeholder="Digite de novo" autocomplete="new-password"></div>
+      <div id="tsErro" class="login-erro"></div>
+      <button class="btn-ouro" id="btnTrocarSenha">Salvar e continuar</button>
+      <div class="login-rodape"><button type="button" data-sair class="ac-btn" style="margin-top:6px;">Sair</button></div>
     </div>
   </div>
 </div>
@@ -3356,6 +3423,10 @@
     return state.ausencias.some(a=> a.nome_membro === nomeMembro && dataIso >= a.data_inicio && dataIso <= a.data_fim);
   }
 
+  function podeApagarAusencia(a){
+    return papelAtual === 'admin' || (!!usuarioAtual && !!a.user_id && a.user_id === usuarioAtual.id);
+  }
+
   function renderAusencias(){
     const wrap = document.getElementById('listaAusencias');
     if(!wrap) return;
@@ -3369,6 +3440,10 @@
         ? [...selectAusNome.options].find(o=> o.value.trim().toLowerCase() === alvoNome)
         : null;
       selectAusNome.value = opcaoDoUsuario ? opcaoDoUsuario.value : valorAtual;
+      // Lider e membro avisam sempre em nome proprio (quando o login tem nome vinculado)
+      const travar = papelAtual !== 'admin' && !!alvoNome && !!opcaoDoUsuario;
+      if(travar) selectAusNome.value = opcaoDoUsuario.value;
+      selectAusNome.disabled = travar;
     }
 
     const hoje = new Date();
@@ -3398,12 +3473,12 @@
           <div class="ausencia-periodo">${periodo}</div>
           ${a.motivo ? `<div class="ausencia-motivo">"${escapeHtml(a.motivo)}"</div>` : ''}
         </div>
-        <div class="menu-contexto somente-admin" style="top:14px;right:12px;">
+        ${podeApagarAusencia(a) ? `<div class="menu-contexto" style="top:14px;right:12px;">
           <button class="btn-tres-pontos" data-menu-toggle="aus-${a.id}" title="Mais opções" aria-label="Mais opções">⋮</button>
           <div class="menu-dropdown" id="menu-aus-${a.id}">
             <button class="menu-item-perigo" data-del-ausencia="${a.id}">${ICONE_REMOVER} Remover</button>
           </div>
-        </div>
+        </div>` : ''}
       </div>`;
     }).join('');
 
@@ -3446,7 +3521,7 @@
         <div class="membro-row" style="position:relative;">
           <div class="avatar">${mb.foto ? `<img src="${escapeAttr(mb.foto)}" alt="">` : iniciais(mb.nome)}</div>
           <div class="membro-row-info">
-            <div class="membro-nome">${escapeHtml(mb.nome)}</div>
+            <div class="membro-nome">${escapeHtml(mb.nome)}${acessoDoMembro(mb) ? ` <span class="pill-acesso somente-adm" title="${escapeAttr(acessoDoMembro(mb).email || '')}">${rotuloPapel(acessoDoMembro(mb).papel)}</span>` : ''}</div>
             ${(mb.funcoes && mb.funcoes.length) ? `<div class="membro-funcoes">${mb.funcoes.map(escapeHtml).join(' · ')}</div>` : ''}
           </div>
           ${mb.contato ? `<div class="membro-contato">${escapeHtml(mb.contato)}</div>` : ''}
@@ -3454,6 +3529,7 @@
             <button class="btn-tres-pontos" data-menu-toggle="mb-${mb.id}" title="Mais opções" aria-label="Mais opções">⋮</button>
             <div class="menu-dropdown" id="menu-mb-${mb.id}">
               <button data-editar-membro="${mb.id}">${ICONE_EDITAR} Editar</button>
+              <button class="somente-adm" data-acesso-membro="${mb.id}">${ICONE_ACESSO} Acesso</button>
               <button class="menu-item-perigo" data-del-membro="${mb.id}">${ICONE_REMOVER} Remover</button>
             </div>
           </div>
@@ -3743,7 +3819,8 @@
         btn.disabled = true;
         try{
           const { data, error } = await db.from('ausencias').insert({
-            nome_membro: nome, data_inicio: dataInicio, data_fim: dataFim, motivo: motivo || null
+            nome_membro: nome, data_inicio: dataInicio, data_fim: dataFim, motivo: motivo || null,
+            user_id: usuarioAtual ? usuarioAtual.id : null
           }).select().single();
           if(error){
             console.error(error);
@@ -4032,7 +4109,7 @@
     try{
       const { data, error } = await db.from('perfis').select('papel').eq('id', userId).single();
       if(error || !data) return 'membro'; // padrão seguro: se não achar perfil, trata como membro (view-only)
-      return data.papel === 'admin' ? 'admin' : 'membro';
+      return (data.papel === 'admin' || data.papel === 'lider') ? data.papel : 'membro';
     }catch(e){
       console.error('Erro ao buscar perfil:', e);
       return 'membro';
@@ -4051,13 +4128,16 @@
     }
   }
 
+  function ehGestor(){ return papelAtual === 'admin' || papelAtual === 'lider'; }
+  function rotuloPapel(p){ return p === 'admin' ? 'Administrador' : (p === 'lider' ? 'Líder' : 'Membro'); }
+
   function aplicarPapelNaTela(papel){
-    document.body.classList.remove('papel-admin','papel-membro');
+    document.body.classList.remove('papel-admin','papel-lider','papel-membro');
     document.body.classList.add('papel-' + papel);
   }
 
   function atualizarIdentidade(){
-    const rotulo = papelAtual === 'admin' ? 'Administrador' : 'Membro';
+    const rotulo = rotuloPapel(papelAtual);
     const emailUser = (usuarioAtual && usuarioAtual.email) ? usuarioAtual.email.split('@')[0] : '';
     const exibido = nomeUsuario || emailUser || 'Usuário';
     const ini = iniciais(exibido);
@@ -4069,6 +4149,7 @@
 
   async function entrarComSessao(session){
     usuarioAtual = session.user;
+    if(precisaTrocarSenha(usuarioAtual)) mostrarTrocaSenha();
     papelAtual = await buscarPapelDoUsuario(usuarioAtual.id);
     nomeUsuario = await buscarNomeDoUsuario(usuarioAtual.id);
     mostrarBoasVindas(); // antes de mostrar o app, para nao piscar o Inicio
@@ -4077,6 +4158,7 @@
     aplicarPapelNaTela(papelAtual);
     atualizarIdentidade();
     await iniciarApp();
+    carregarAcessos();
   }
 
   async function sair(){
@@ -4084,6 +4166,8 @@
     usuarioAtual = null;
     papelAtual = null;
     nomeUsuario = '';
+    acessos = [];
+    { const ts = document.getElementById('telaTrocaSenha'); if(ts) ts.classList.remove('aberta'); }
     try{ sessionStorage.removeItem(CHAVE_BV); }catch(e){}
     document.querySelectorAll('.view.form-pagina-ativa').forEach(v=> v.classList.remove('form-pagina-ativa'));
     document.querySelectorAll('.form-panel.open').forEach(p=> p.classList.remove('open'));
@@ -4104,7 +4188,7 @@
     const primeiro = (nomeUsuario || '').trim().split(/\s+/)[0];
     const t = document.getElementById('bvTitulo'), x = document.getElementById('bvTexto');
     if(t) t.textContent = primeiro ? 'Bem-vindo, ' + primeiro : 'Que bom ter você aqui';
-    if(x) x.textContent = papelAtual === 'admin' ? 'Acompanhe as escalas, os ministérios e as ausências da equipe.' : 'Veja suas escalas e avise a equipe quando não puder participar.';
+    if(x) x.textContent = ehGestor() ? 'Acompanhe as escalas, os ministérios e as ausências da equipe.' : 'Veja suas escalas e avise a equipe quando não puder participar.';
     const el = document.getElementById('telaBoasVindas');
     if(el){ el.classList.add('aberta'); el.scrollTop = 0; }
   }
@@ -4116,9 +4200,9 @@
     const exibido = nomeUsuario || (emailUser ? emailUser.split('@')[0] : 'Usuário');
     document.getElementById('contaNome').textContent = exibido;
     document.getElementById('contaEmail').textContent = emailUser;
-    document.getElementById('contaPapel').textContent = papelAtual === 'admin' ? 'Administrador' : 'Membro';
+    document.getElementById('contaPapel').textContent = rotuloPapel(papelAtual);
     document.getElementById('avatarConta').textContent = document.getElementById('avatarTopo').textContent;
-    document.getElementById('itemMinisterios').style.display = papelAtual === 'admin' ? '' : 'none';
+    document.getElementById('itemMinisterios').style.display = ehGestor() ? '' : 'none';
     document.getElementById('contaNomeInput').value = nomeUsuario || '';
     ['contaSenhaNova','contaSenhaConf'].forEach(id=> document.getElementById(id).value = '');
     ['msgNome','msgSenha'].forEach(id=>{ const m = document.getElementById(id); m.textContent=''; m.className='conta-msg'; });
@@ -4180,6 +4264,152 @@
       document.getElementById('contaSenhaNova').value = ''; document.getElementById('contaSenhaConf').value = '';
       msgConta('msgSenha','Senha alterada.',true);
     });
+  }
+
+
+  // ---------- Gestao de acessos (so administrador; usa a Edge Function gerir-acessos) ----------
+  const ICONE_ACESSO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l3 3M14 9l2 2"/></svg>';
+  let acessos = [];
+  function acessoDoMembro(mb){
+    if(papelAtual !== 'admin') return null;
+    return acessos.find(a=> a.membro_id === mb.id) || null;
+  }
+  async function chamarAcessos(corpo){
+    try{
+      const { data, error } = await db.functions.invoke('gerir-acessos', { body: corpo });
+      if(error) return { erro: 'Não foi possível falar com o servidor. Confira se a função foi publicada.' };
+      return data || { erro: 'Resposta vazia do servidor.' };
+    }catch(e){
+      return { erro: 'Não foi possível falar com o servidor.' };
+    }
+  }
+  async function carregarAcessos(){
+    if(papelAtual !== 'admin') return;
+    const r = await chamarAcessos({ acao: 'listar' });
+    if(r && r.ok){ acessos = r.acessos || []; renderMembros(); }
+  }
+  function semAcento(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function sugerirEmail(nome){
+    const p = semAcento(nome).toLowerCase().replace(/[^a-z\s]/g,'').trim().split(/\s+/).filter(Boolean);
+    if(!p.length) return '';
+    return (p.length > 1 ? p[0] + '.' + p[p.length-1] : p[0]) + '@ieab.com';
+  }
+  let membroAcessoId = null;
+  function fecharAcesso(){
+    const f = document.getElementById('folhaAcesso'); if(!f) return;
+    f.classList.remove('aberta'); f.setAttribute('aria-hidden','true');
+  }
+  function msgAcesso(texto, ok){
+    const m = document.getElementById('acMsg'); if(!m) return;
+    m.textContent = texto || ''; m.className = 'conta-msg ' + (ok ? 'ok' : 'erro');
+  }
+  function mostrarSenhaProvisoria(senha){
+    const box = document.getElementById('acSenhaBox');
+    document.getElementById('acSenhaValor').textContent = senha;
+    box.style.display = 'block';
+  }
+  function renderAcesso(){
+    const mb = state.membros.find(m=> m.id === membroAcessoId); if(!mb) return;
+    const ac = acessos.find(a=> a.membro_id === mb.id) || null;
+    document.getElementById('acNome').textContent = mb.nome;
+    document.getElementById('acSenhaBox').style.display = 'none';
+    msgAcesso('', true);
+    const novo = document.getElementById('acNovo'), existe = document.getElementById('acExiste');
+    novo.style.display = ac ? 'none' : 'block';
+    existe.style.display = ac ? 'block' : 'none';
+    if(ac){
+      document.getElementById('acEmailAtual').textContent = ac.email || '';
+      document.getElementById('acPapelAtual').value = ac.papel === 'lider' ? 'lider' : 'membro';
+      const ehAdm = ac.papel === 'admin';
+      document.getElementById('acAcoesAtual').style.display = ehAdm ? 'none' : 'block';
+      document.getElementById('acAviso').textContent = ehAdm ? 'Este é um acesso de administrador. Ele só pode ser alterado direto no Supabase.' : (ac.trocar_senha ? 'A pessoa ainda não fez o primeiro acesso (senha provisória).' : '');
+    } else {
+      document.getElementById('acEmail').value = sugerirEmail(mb.nome);
+      document.getElementById('acPapelNovo').value = 'membro';
+    }
+  }
+  function abrirAcesso(membroId){
+    membroAcessoId = membroId;
+    renderAcesso();
+    const f = document.getElementById('folhaAcesso');
+    f.classList.add('aberta'); f.setAttribute('aria-hidden','false');
+    carregarAcessos().then(()=>{ if(f.classList.contains('aberta') && document.getElementById('acSenhaBox').style.display === 'none') renderAcesso(); });
+  }
+  function initAcessos(){
+    document.addEventListener('click', (ev)=>{
+      const ab = ev.target.closest('[data-acesso-membro]');
+      if(ab){ ev.stopPropagation(); abrirAcesso(ab.dataset.acessoMembro); return; }
+      if(ev.target.closest('[data-fechar-acesso]')) fecharAcesso();
+    });
+    document.getElementById('btnCopiarSenha').addEventListener('click', async ()=>{
+      const v = document.getElementById('acSenhaValor').textContent;
+      try{ await navigator.clipboard.writeText(v); msgAcesso('Senha copiada.', true); }catch(e){ msgAcesso('Copie manualmente a senha mostrada.', false); }
+    });
+    document.getElementById('btnCriarAcesso').addEventListener('click', async ()=>{
+      const mb = state.membros.find(m=> m.id === membroAcessoId); if(!mb) return;
+      const email = document.getElementById('acEmail').value.trim().toLowerCase();
+      const papel = document.getElementById('acPapelNovo').value;
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msgAcesso('Digite um e-mail válido para o login.', false); return; }
+      const btn = document.getElementById('btnCriarAcesso'); btn.disabled = true; msgAcesso('Criando acesso...', true);
+      const r = await chamarAcessos({ acao:'criar', email, papel, nome: mb.nome, membro_id: mb.id });
+      btn.disabled = false;
+      if(!r.ok){ msgAcesso(r.erro || 'Não foi possível criar o acesso.', false); return; }
+      await carregarAcessos();
+      renderAcesso();
+      document.getElementById('acNovo').style.display = 'none'; document.getElementById('acExiste').style.display = 'block';
+      mostrarSenhaProvisoria(r.senha);
+      msgAcesso('Acesso criado. Envie o e-mail e a senha provisória para a pessoa.', true);
+    });
+    document.getElementById('btnSalvarPapelAcesso').addEventListener('click', async ()=>{
+      const ac = acessos.find(a=> a.membro_id === membroAcessoId); if(!ac) return;
+      const papel = document.getElementById('acPapelAtual').value;
+      const r = await chamarAcessos({ acao:'papel', user_id: ac.id, papel });
+      if(!r.ok){ msgAcesso(r.erro || 'Não foi possível alterar o papel.', false); return; }
+      await carregarAcessos(); msgAcesso('Papel atualizado.', true);
+    });
+    document.getElementById('btnRedefinirSenha').addEventListener('click', async ()=>{
+      const ac = acessos.find(a=> a.membro_id === membroAcessoId); if(!ac) return;
+      if(!confirm('Gerar uma nova senha provisória para esta pessoa? A senha atual deixa de valer.')) return;
+      const r = await chamarAcessos({ acao:'redefinir', user_id: ac.id });
+      if(!r.ok){ msgAcesso(r.erro || 'Não foi possível redefinir.', false); return; }
+      await carregarAcessos();
+      mostrarSenhaProvisoria(r.senha);
+      msgAcesso('Nova senha provisória gerada.', true);
+    });
+    document.getElementById('btnRemoverAcesso').addEventListener('click', async ()=>{
+      const ac = acessos.find(a=> a.membro_id === membroAcessoId); if(!ac) return;
+      if(!confirm('Remover o acesso desta pessoa? Ela não conseguirá mais entrar no app. O cadastro de membro continua.')) return;
+      const r = await chamarAcessos({ acao:'remover', user_id: ac.id });
+      if(!r.ok){ msgAcesso(r.erro || 'Não foi possível remover.', false); return; }
+      await carregarAcessos(); renderAcesso(); msgAcesso('Acesso removido.', true);
+    });
+  }
+
+  // ---------- Troca de senha obrigatoria no primeiro acesso ----------
+  function precisaTrocarSenha(user){
+    return !!(user && user.user_metadata && user.user_metadata.trocar_senha === true);
+  }
+  function mostrarTrocaSenha(){
+    const el = document.getElementById('telaTrocaSenha'); if(!el) return;
+    document.getElementById('tsErro').textContent = '';
+    ['tsNova','tsConf'].forEach(id=> document.getElementById(id).value = '');
+    el.classList.add('aberta');
+  }
+  function initTrocaSenha(){
+    document.getElementById('btnTrocarSenha').addEventListener('click', async ()=>{
+      const a = document.getElementById('tsNova').value, c = document.getElementById('tsConf').value;
+      const erro = document.getElementById('tsErro');
+      if(a.length < 6){ erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+      if(a !== c){ erro.textContent = 'As senhas não são iguais.'; return; }
+      const btn = document.getElementById('btnTrocarSenha'); btn.disabled = true;
+      let falha = null;
+      try{ const r = await db.auth.updateUser({ password: a, data: { trocar_senha: false } }); falha = r.error; }catch(e){ falha = e; }
+      btn.disabled = false;
+      if(falha){ erro.textContent = 'Não foi possível salvar a senha. Tente de novo.'; return; }
+      document.getElementById('telaTrocaSenha').classList.remove('aberta');
+    });
+    document.getElementById('tsNova').addEventListener('keydown', (ev)=>{ if(ev.key==='Enter') document.getElementById('tsConf').focus(); });
+    document.getElementById('tsConf').addEventListener('keydown', (ev)=>{ if(ev.key==='Enter') document.getElementById('btnTrocarSenha').click(); });
   }
 
   function initLogin(){
@@ -4326,7 +4556,7 @@
   function renderInicio(){
     const wrap = document.getElementById('inicioConteudo');
     if(!wrap) return;
-    const admin = papelAtual === 'admin';
+    const admin = ehGestor();
     const hoje = hojeIso();
     const hojeData = new Date();
     const dataTxt = hojeData.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
@@ -4473,6 +4703,8 @@
     aplicarImagensDoTema();
     initLogin();
     initConta();
+    initAcessos();
+    initTrocaSenha();
     initMenusContexto();
     const { data: { session } } = await db.auth.getSession();
     if(session){
